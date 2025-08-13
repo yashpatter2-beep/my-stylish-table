@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ultra Stylish Moving Table • Made by Yash</title>
+
+<style>
+/* ===============================
+   THEME TOKENS (LIGHT & DARK)
+=================================*/
+:root{
+  --bg1:#1e3c72; --bg2:#2a5298; --fg:#f7fbff; --ink:#0d1117;
+  --glass:rgba(255,255,255,0.08); --card:rgba(255,255,255,0.12);
+  --muted:#b7c4d6; --neon-cyan:#00ffe0; --neon-gold:#ffd700; --neon-red:#ff4b4b;
+  --ok:#2E7D32; --ok2:#4CAF50; --g-green:linear-gradient(90deg, var(--ok2), var(--ok));
+  --g-blueBar:linear-gradient(90deg,#00c6ff,#0072ff); --g-orangeBar:linear-gradient(90deg,#ff6a00,#ffca28);
+  --g-rainbow:conic-gradient(from 0deg,#ff004c,#ff7a00,#ffd700,#00ff95,#00e1ff,#7a5cff,#ff00f0,#ff004c);
+  --sh2:0 10px 30px rgba(0,0,0,.40); --r-lg:18px; --r-xl:22px;
+}
+:root[data-theme="light"]{
+  --bg1:#f0f4ff; --bg2:#e8f0ff; --fg:#0f172a; --ink:#0f172a;
+  --glass:rgba(255,255,255,0.6); --card:rgba(255,255,255,0.8);
+  --muted:#475569; --neon-cyan:#00b7a8; --neon-gold:#c59f00; --neon-red:#e11d48;
+  --g-green:linear-gradient(90deg,#43d27b,#2faa4f);
+  --g-blueBar:linear-gradient(90deg,#5ec8ff,#2a87ff); --g-orangeBar:linear-gradient(90deg,#ff944d,#ffd166);
+}
+
+/* ===============================
+   BASE
+=================================*/
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  color:var(--fg);
+  background:
+    radial-gradient(1000px 500px at 10% -10%, #1f7efc33, transparent),
+    radial-gradient(900px 450px at 120% 30%, #00ffee22, transparent),
+    linear-gradient(135deg, var(--bg1), var(--bg2));
+  overflow-x:hidden; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+}
+::selection{background:#00ffe055;color:#041014}
+
+/* ===============================
+   HEADER + EQUALIZER + THEME TOGGLE
+=================================*/
+.header{
+  position:sticky; top:0; z-index:20;
+  display:flex; align-items:center; justify-content:center; gap:16px;
+  padding:12px 14px; background:linear-gradient(to right,#00000040,#00000020);
+  border-bottom:2px solid var(--neon-cyan); backdrop-filter:blur(6px);
+}
+.header__title{
+  font-weight:800; letter-spacing:.6px; font-size:clamp(20px,3vw,28px);
+  background:linear-gradient(90deg,#fff,#d0fff9,#fff);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  animation:shine 5s linear infinite;
+  text-shadow:0 0 10px #0006;
+}
+@keyframes shine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+
+.eq{
+  display:flex; align-items:flex-end; gap:4px; height:24px; width:50px;
+  filter:drop-shadow(0 0 6px #fff);
+}
+.eq__bar{
+  flex:1; background:linear-gradient(180deg,#fff,#bffcff);
+  width:6px; border-radius:4px; animation:beat 1.2s ease-in-out infinite;
+}
+.eq__bar:nth-child(2){animation-duration:1s}
+.eq__bar:nth-child(3){animation-duration:1.4s}
+.eq__bar:nth-child(4){animation-duration:.9s}
+.eq__bar:nth-child(5){animation-duration:1.3s}
+@keyframes beat{0%{height:20%} 50%{height:100%} 100%{height:20%}}
+
+.toggle{
+  margin-left:auto; display:flex; align-items:center; gap:8px;
+  background:var(--card); border:1px solid #ffffff33; padding:6px 10px; border-radius:999px;
+  box-shadow:var(--sh2)
+}
+.toggle button{
+  border:none; outline:none; background:var(--g-blueBar);
+  color:#0a1a33; font-weight:800; border-radius:999px; padding:8px 12px; cursor:pointer;
+}
+
+/* ===============================
+   MARQUEES
+=================================*/
+.marq{font-weight:700; padding:8px 10px; text-shadow:0 0 8px #000}
+.marq--top{background:var(--g-orangeBar); box-shadow:0 0 18px #ffea00aa inset, var(--sh2); color:#161616}
+.marq--bottom{background:var(--g-blueBar); box-shadow:0 0 18px #00e5ffa0 inset, var(--sh2)}
+
+/* ===============================
+   LAYOUT GRID
+=================================*/
+.wrap{max-width:1200px; margin:24px auto; padding:0 16px}
+.grid{display:grid; grid-template-columns:260px 1fr 260px; gap:20px}
+@media (max-width:1040px){ .grid{grid-template-columns:1fr} }
+
+/* ===============================
+   PANELS
+=================================*/
+.panel{
+  position:relative; padding:16px 14px; border-radius:var(--r-lg);
+  background:linear-gradient(180deg,#0b0b0bcc,#1a1a1acc);
+  border:3px solid transparent; box-shadow:var(--sh2); overflow:hidden; isolation:isolate;
+}
+.panel::before{
+  content:""; position:absolute; inset:-2px; border-radius:20px; padding:3px;
+  background:var(--g-rainbow);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+  animation:spin 6s linear infinite; z-index:-1;
+}
+@keyframes spin{to{transform:rotate(1turn)}}
+.panel h3{margin:4px 0 10px; font-size:20px; letter-spacing:.5px; text-align:center}
+.badge{
+  margin:8px auto; padding:10px 12px; border-radius:12px; font-weight:800; text-align:center; width:100%;
+  box-shadow:0 6px 16px rgba(0,0,0,.35)
+}
+.badge--top{color:#121212; background:linear-gradient(135deg, var(--neon-gold), #ffb300)}
+.badge--low{color:#fff; background:linear-gradient(135deg, #ff4b4b, #b71c1c)}
+.vmarq-box{margin-top:10px; height:150px; overflow:hidden; border-radius:10px; outline:1px solid #ffffff22}
+.vmarq{display:grid; gap:10px; padding:12px; animation:scrollUp 8s linear infinite}
+.vmarq:hover{animation-play-state:paused; cursor:default}
+@keyframes scrollUp{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+.text-neon-gold{color:var(--neon-gold); text-shadow:0 0 10px #ffec8b, 0 0 22px #ffd700}
+.text-neon-red{color:var(--neon-red); text-shadow:0 0 10px #ff6b6b, 0 0 22px #ff4b4b}
+
+/* ===============================
+   TABLE CARD
+=================================*/
+.card{
+  position:relative; border-radius:var(--r-xl); overflow:hidden;
+  background:linear-gradient(180deg,#ffffff24,#ffffff10);
+  box-shadow:var(--sh2); border:1px solid #ffffff2a; backdrop-filter:blur(6px);
+}
+.card::before{
+  content:""; position:absolute; inset:-2px; border-radius:24px; padding:2px;
+  background:linear-gradient(90deg,#00ffe0,#ffd700,#00c6ff,#ff6a00,#00ffe0);
+  background-size:300% 100%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+  animation:borderSlide 9s linear infinite; pointer-events:none;
+}
+@keyframes borderSlide{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+.table-head{padding:12px 16px; background:var(--g-green); display:flex; align-items:center; justify-content:space-between}
+.table-title{font-weight:800; letter-spacing:.6px}
+.table-note{font-size:12px; opacity:.9}
+.scroll-area{height:300px; overflow:hidden; position:relative}
+.table-stream{display:block; animation:stream 14s linear infinite}
+.table-stream:hover{animation-play-state:paused}
+@keyframes stream{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+
+/* actual table */
+table{border-collapse:collapse; width:100%; background:#fff; color:#111; font-size:16px; border:2px solid #eef0f3; border-radius:12px; overflow:hidden}
+thead th{
+  position:sticky; top:0; z-index:2; background:var(--g-green); color:#fff;
+  text-transform:uppercase; letter-spacing:.5px; padding:12px 10px
+}
+tbody tr{transition:.25s ease}
+tbody tr:nth-child(even){background:#f6f7fb}
+tbody tr:hover{background:#fff3cd}
+td{padding:12px 10px; border-bottom:1px solid #e9ecf3; text-align:center}
+
+/* TOP/LOW row ribbons */
+.row--top{background:linear-gradient(90deg,#fffbe6,#fff2b3); font-weight:700; position:relative}
+.row--low{background:linear-gradient(90deg,#ffe6e6,#ffd1d1); font-weight:700; position:relative}
+.ribbon{position:absolute; left:-8px; top:8px; padding:2px 10px; font-size:12px; color:#111; background:var(--neon-gold); transform:skew(-12deg); box-shadow:0 4px 10px #0003}
+.ribbon--low{background:#ff6b6b; color:#fff}
+
+/* Tooltip */
+td[data-tip]{position:relative; cursor:help}
+td[data-tip]::after{
+  content:attr(data-tip); position:absolute; left:50%; transform:translate(-50%,-8px);
+  bottom:100%; white-space:nowrap; background:#111; color:#fff; font-size:12px;
+  padding:4px 8px; border-radius:6px; opacity:0; pointer-events:none; transition:.2s; box-shadow:0 2px 10px #0006
+}
+td[data-tip]:hover::after{opacity:1; transform:translate(-50%,-12px)}
+
+/* Score counter look */
+.count{
+  display:inline-block; min-width:2ch; font-variant-numeric:tabular-nums; font-weight:800
+}
+
+/* ===============================
+   FOOTER
+=================================*/
+.footer{margin:20px auto 40px; text-align:center; color:#e8faff}
+.made-by{
+  display:inline-block; margin-top:8px; padding:6px 10px; border-radius:999px;
+  font-weight:800; letter-spacing:.6px;
+  background:linear-gradient(90deg,#ffe08a,#fff); color:#141414;
+  box-shadow:0 0 14px #ffd70099, inset 0 0 0 #fff0;
+  animation:goldPulse 2s ease-in-out infinite;
+}
+@keyframes goldPulse{0%{box-shadow:0 0 8px #ffd70077}50%{box-shadow:0 0 22px #ffd700}100%{box-shadow:0 0 8px #ffd70077}}
+
+/* ===============================
+   REDUCE MOTION
+=================================*/
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important; transition:none !important}
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="eq" aria-hidden="true">
+    <div class="eq__bar"></div><div class="eq__bar"></div><div class="eq__bar"></div><div class="eq__bar"></div><div class="eq__bar"></div>
+  </div>
+  <div class="header__title">Ultra Stylish Moving Data Table</div>
+
+  <div class="toggle" title="Toggle light/dark theme">
+    <span id="themeLabel">Dark</span>
+    <button id="themeBtn">Toggle</button>
+  </div>
+</header>
+
+<!-- Top marquee -->
+<marquee class="marq marq--top" behavior="scroll" direction="left">
+  🚀 Welcome — Live scrolling table, neon glow, ribbons, side marquees, tooltips & glass effects! 🚀
+</marquee>
+
+<div class="wrap">
+  <div class="grid">
+    <!-- LEFT PANEL -->
+    <aside class="panel">
+      <h3>🏆 Top Scorer</h3>
+      <div class="badge badge--top">YASH — 95/100</div>
+
+      <div class="vmarq-box" aria-label="Top scorer highlights">
+        <div class="vmarq">
+          <div class="text-neon-gold">⭐ YASH leads the board</div>
+          <div class="text-neon-gold">🔥 95/100 — Outstanding</div>
+          <div class="text-neon-gold">🎯 Consistent performer</div>
+          <div class="text-neon-gold">⭐ YASH leads the board</div>
+          <div class="text-neon-gold">🔥 95/100 — Outstanding</div>
+          <div class="text-neon-gold">🎯 Consistent performer</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER CARD -->
+    <section class="card">
+      <div class="table-head">
+        <div class="table-title">Class Scores</div>
+        <div class="table-note">Hover table to pause the scroll ⏸️</div>
+      </div>
+
+      <div class="scroll-area" role="region" aria-label="Scores auto-scrolling list">
+        <div class="table-stream">
+          <table aria-describedby="scores">
+            <thead>
+              <tr>
+                <th title="Identification Number"><abbr title="Identification Number">ID</abbr></th>
+                <th><u>Name</u></th>
+                <th><i>City</i></th>
+                <th><mark>Score</mark></th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Original 5 rows -->
+              <tr>
+                <td>101</td>
+                <td><ins>Aarav</ins></td>
+                <td><b>Delhi</b></td>
+                <td data-tip="Out of 100"><span class="count" data-target="85">0</span><sub>/100</sub> ⭐</td>
+                <td><mark>Active</mark></td>
+              </tr>
+
+              <tr class="row--top">
+                <span class="ribbon">TOP</span>
+                <td>102</td>
+                <td><u>YASH</u></td>
+                <td><i>kaithal</i></td>
+                <td data-tip="Best score"><b><span class="count" data-target="95">0</span></b><sub>/100</sub> 🏆</td>
+                <td><ins>Active</ins></td>
+              </tr>
+
+              <tr>
+                <td>103</td>
+                <td><del>Rohan</del> <ins>Rahul</ins></td>
+                <td><mark>Bangalore</mark></td>
+                <td data-tip="Needs improvement"><span class="count" data-target="76">0</span><sub>/100</sub> ⚠️</td>
+                <td><del>Inactive</del></td>
+              </tr>
+
+              <tr>
+                <td>104</td>
+                <td><b>Simran</b></td>
+                <td><u>Kolkata</u></td>
+                <td data-tip="Great job"><span class="count" data-target="88">0</span><sub>/100</sub> 🎯</td>
+                <td><mark>Active</mark></td>
+              </tr>
+
+              <tr class="row--low">
+                <span class="ribbon ribbon--low">LOW</span>
+                <td>105</td>
+                <td><marquee behavior="alternate" scrollamount="4"><i>VANSH D*******</i></marquee></td>
+                <td><q>kaithal</q></td>
+                <td data-tip="Work harder"><span class="count" data-target="40">0</span><sub>/100</sub> 📉</td>
+                <td><ins>Inactive</ins></td>
+              </tr>
+
+              <!-- Duplicate for seamless loop -->
+              <tr>
+                <td>101</td>
+                <td><ins>Aarav</ins></td>
+                <td><b>Delhi</b></td>
+                <td><span class="count" data-target="85">0</span><sub>/100</sub> ⭐</td>
+                <td><mark>Active</mark></td>
+              </tr>
+              <tr class="row--top">
+                <span class="ribbon">TOP</span>
+                <td>102</td>
+                <td><u>YASH</u></td>
+                <td><i>kaithal</i></td>
+                <td><b><span class="count" data-target="95">0</span></b><sub>/100</sub> 🏆</td>
+                <td><ins>Active</ins></td>
+              </tr>
+              <tr>
+                <td>103</td>
+                <td><del>Rohan</del> <ins>Rahul</ins></td>
+                <td><mark>Bangalore</mark></td>
+                <td><span class="count" data-target="76">0</span><sub>/100</sub> ⚠️</td>
+                <td><del>Inactive</del></td>
+              </tr>
+              <tr>
+                <td>104</td>
+                <td><b>Simran</b></td>
+                <td><u>Kolkata</u></td>
+                <td><span class="count" data-target="88">0</span><sub>/100</sub> 🎯</td>
+                <td><mark>Active</mark></td>
+              </tr>
+              <tr class="row--low">
+                <span class="ribbon ribbon--low">LOW</span>
+                <td>105</td>
+                <td><marquee behavior="alternate" scrollamount="4"><i>VANSH D*******</i></marquee></td>
+                <td><q>kaithal</q></td>
+                <td><span class="count" data-target="40">0</span><sub>/100</sub> 📉</td>
+                <td><ins>Inactive</ins></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL -->
+    <aside class="panel">
+      <h3>📉 Low Scorer</h3>
+      <div class="badge badge--low">VANSH D******* — 40/100</div>
+      <div class="vmarq-box" aria-label="Low scorer notes">
+        <div class="vmarq">
+          <div class="text-neon-red">📉 Focus on basics</div>
+          <div class="text-neon-red">⏳ Practice daily</div>
+          <div class="text-neon-red">🚀 Improvement ahead</div>
+          <div class="text-neon-red">📉 Focus on basics</div>
+          <div class="text-neon-red">⏳ Practice daily</div>
+          <div class="text-neon-red">🚀 Improvement ahead</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Bottom marquee -->
+<marquee class="marq marq--bottom" behavior="alternate" scrollamount="7">
+  🎯 Hover rows to pause | 🏆 YASH is Top Scorer | 📉 VANSH needs improvement | ✨ Made by Yash ✨
+</marquee>
+
+<!-- Footer -->
+<footer class="footer">
+  &copy; 2025 • Ultra Stylish Table • Designed with ❤️
+  <div class="made-by">✨ Made by Yash ✨</div>
+</footer>
+
+<script>
+/* ===============================
+   THEME TOGGLE (with localStorage)
+=================================*/
+(function(){
+  const root = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  const label = document.getElementById('themeLabel');
+  const saved = localStorage.getItem('theme');
+  if(saved){ root.setAttribute('data-theme', saved); label.textContent = saved.charAt(0).toUpperCase()+saved.slice(1); }
+  btn.addEventListener('click', () => {
+    const current = root.getAttribute('data-theme') || 'dark';
+    const next = current === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    label.textContent = next.charAt(0).toUpperCase()+next.slice(1);
+  });
+})();
+
+/* ===============================
+   COUNT-UP SCORES (0 → target)
+   - Triggers when table comes into view
+   - Respects prefers-reduced-motion
+=================================*/
+(function(){
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const counts = Array.from(document.querySelectorAll('.count'));
+  if(reduce){ // Set directly without animation
+    counts.forEach(el => el.textContent = el.getAttribute('data-target'));
+    return;
+  }
+  const animate = (el) => {
+    const target = parseInt(el.getAttribute('data-target'), 10);
+    const dur = 1200 + Math.random()*600; // 1.2–1.8s
+    const start = performance.now();
+    const from = 0;
+    const tick = (t) => {
+      const p = Math.min(1, (t - start)/dur);
+      const ease = 1 - Math.pow(1 - p, 3); // easeOutCubic
+      const val = Math.round(from + (target - from)*ease);
+      el.textContent = val;
+      if(p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  // Use IntersectionObserver so it animates on first view
+  const io = new IntersectionObserver((entries, obs) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        const el = e.target;
+        animate(el);
+        obs.unobserve(el);
+      }
+    });
+  }, {threshold: 0.4});
+  counts.forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
